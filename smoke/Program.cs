@@ -1259,6 +1259,18 @@ internal static class Program
                 throw new Exception("сбой пересборки конфига оставил следы: " + noRoom.Note);
             WarpEndpoint.Rebuild = () => rebuilt++;
 
+            // Closing the dialog cancels a stalled probe without leaving a restart half-done.
+            var stalled = new TaskCompletionSource<List<PathResult>>(TaskCreationOptions.RunContinuationsAsynchronously);
+            WarpEndpoint.Check = () => stalled.Task;
+            using (var cancel = new CancellationTokenSource())
+            {
+                var pending = WarpEndpoint.TryAsync("162.159.195.1:500", null, cancel.Token);
+                cancel.Cancel();
+                try { pending.WaitAsync(TimeSpan.FromSeconds(2)).GetAwaiter().GetResult(); throw new Exception("отмена проверки проигнорирована"); }
+                catch (OperationCanceledException) { }
+            }
+            WarpEndpoint.Check = () => { asked++; return Task.FromResult(new List<PathResult> { new() { Name = "WARP", Status = warpAnswers ? "ok" : "fail", Note = "нет ответа" } }); };
+
             // WARP never answers: asked a few times, reported as it is, no site asked
             warpAnswers = false; asked = 0;
             var silent = WarpEndpoint.TryAsync("162.159.195.1:2408", "youtube.com").GetAwaiter().GetResult();

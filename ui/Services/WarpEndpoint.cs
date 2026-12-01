@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
+using System.Threading;
 using System.Threading.Tasks;
 
 namespace Tunor.Services;
@@ -162,18 +163,22 @@ public static class WarpEndpoint
     /// Switches to <paramref name="endpoint"/>, restarts the engine on it and looks at what comes out: does
     /// WARP answer, from which data centre, and does the site open. Nothing is undone if it does not — the
     /// caller decides, and puts the old one back with <see cref="Apply"/>.
+    ///
+    /// The switch and the restart are not cancelled by the token: a half-restarted engine is worse than a
+    /// closed window. The waiting that follows is, so closing the dialog does not have to wait it out.
     /// </summary>
-    public static async Task<EndpointTry> TryAsync(string endpoint, string? site)
+    public static async Task<EndpointTry> TryAsync(string endpoint, string? site, CancellationToken cancel = default)
     {
         if (await SwitchAsync(endpoint) is { } problem) return new EndpointTry { Endpoint = endpoint, Note = problem };
+        cancel.ThrowIfCancellationRequested();
 
         // The engine takes a moment to bring the tunnel up: look until WARP answers or the time is out.
         PathResult? warp = null;
         for (var i = 0; i < 4; i++)
         {
-            warp = (await Check()).FirstOrDefault(r => r.Name.Equals("WARP", StringComparison.OrdinalIgnoreCase));
+            warp = (await Check().WaitAsync(cancel)).FirstOrDefault(r => r.Name.Equals("WARP", StringComparison.OrdinalIgnoreCase));
             if (warp is { Status: "ok" }) break;
-            await Task.Delay(Pause);
+            await Task.Delay(Pause, cancel);
         }
 
         SiteResult? result = null;
@@ -187,7 +192,7 @@ public static class WarpEndpoint
                 var door = ConnectionCheck.Doors().FirstOrDefault(d => d.Name.Equals("WARP", StringComparison.OrdinalIgnoreCase));
                 if (door is { Skipped: null })
                 {
-                    var reply = await RouteProbe.Fetch(door.Port, url, TimeSpan.FromSeconds(10));
+                    var reply = await RouteProbe.Fetch(door.Port, url, TimeSpan.FromSeconds(10)).WaitAsync(cancel);
                     result = new SiteResult { Name = "WARP", Status = reply.Ok ? "ok" : "fail", HttpStatus = reply.Status, Ms = reply.Ms, Note = reply.Note };
                 }
             }

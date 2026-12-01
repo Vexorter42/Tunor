@@ -1,4 +1,5 @@
 using System;
+using System.Threading;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
@@ -15,6 +16,7 @@ public partial class WarpEndpointDialog : DialogPanel
 {
     private readonly string? _original;
     private bool _busy;
+    private CancellationTokenSource? _cancel;
 
     public WarpEndpointDialog()
     {
@@ -34,7 +36,10 @@ public partial class WarpEndpointDialog : DialogPanel
 
     public override void Dismiss()
     {
-        if (!_busy) Close();
+        // Closing never waits for a check: the endpoint is already applied and the engine
+        // restarted, so there is nothing half-done to protect. The check is told to stop.
+        _cancel?.Cancel();
+        Close();
     }
 
     private void Block(string why)
@@ -63,18 +68,25 @@ public partial class WarpEndpointDialog : DialogPanel
     private async void Try_Click(object sender, RoutedEventArgs e)
     {
         if (_busy || Choice.SelectedItem is not string endpoint) return;
+        using var cancel = new CancellationTokenSource();
+        _cancel = cancel;
         Busy(true);
         Say("Меняю адрес и перезапускаю движок…", false);
         try
         {
-            var t = await WarpEndpoint.TryAsync(endpoint, SiteBox.Text);
+            var t = await WarpEndpoint.TryAsync(endpoint, SiteBox.Text, cancel.Token);
             Say(t.Report(), !t.Started || t.Warp is not { Status: "ok" } || t.Site is { Status: "fail" });
         }
+        catch (OperationCanceledException) { /* the window was closed */ }
         catch (Exception ex) { Say("Не вышло: " + ex.Message, true); }
         finally
         {
-            CurrentText.Text = WarpEndpoint.Current() ?? "—";
-            Busy(false);
+            if (ReferenceEquals(_cancel, cancel))
+            {
+                _cancel = null;
+                CurrentText.Text = WarpEndpoint.Current() ?? "—";
+                Busy(false);
+            }
         }
     }
 
@@ -104,8 +116,5 @@ public partial class WarpEndpointDialog : DialogPanel
         }
     }
 
-    private void Close_Click(object sender, RoutedEventArgs e)
-    {
-        if (!_busy) Close();
-    }
+    private void Close_Click(object sender, RoutedEventArgs e) => Dismiss();
 }
