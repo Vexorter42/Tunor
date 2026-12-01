@@ -4,9 +4,10 @@ name: macOS bundles (for trying)
 # what came out is a binary of the right processor — the Intel one on an Intel machine,
 # not on an Apple Silicon Mac under Rosetta.
 #
-# What it makes is NOT what is shipped. A downloaded bundle has to be signed (ad-hoc, by
-# make-dmg.sh) and wrapped into a .dmg, and that is done by hand on a Mac. This is for
-# trying a change before that: the artifacts are kept for a week and nothing is published.
+# Run by hand, it also does what used to be done by hand on a Mac: make-dmg.sh signs the
+# bundle ad-hoc, repacks the .tar.gz the updater downloads from the signed bundle, and
+# wraps it into a .dmg. Pushed for a feature branch, it stays for trying a change before
+# that: the artifacts are kept for a week and nothing is published either way.
 #
 # Run it from the Actions tab.
 
@@ -77,9 +78,18 @@ jobs:
         run: dotnet run --project smoke -c Release --nologo
         timeout-minutes: 10
 
+      - name: Sign and pack what is shipped
+        if: github.event_name == 'workflow_dispatch'
+        working-directory: desktop
+        run: |
+          /tmp/mkapp/bin/python make-dmg-background.py
+          bash make-dmg.sh ${{ matrix.out }}/Tunor.app ${{ matrix.out }}
+
       - uses: actions/upload-artifact@v4
         with:
           name: Tunor-mac-${{ matrix.arch }}-for-trying
-          path: desktop/${{ matrix.out }}/Tunor-mac-${{ matrix.arch }}.tar.gz
+          path: |
+            desktop/${{ matrix.out }}/Tunor-mac-${{ matrix.arch }}.tar.gz
+            desktop/${{ matrix.out }}/Tunor-*.dmg
           retention-days: 7
           if-no-files-found: error
