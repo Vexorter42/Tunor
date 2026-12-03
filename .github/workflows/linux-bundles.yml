@@ -1,0 +1,56 @@
+name: Linux bundles (for trying)
+
+# Builds the same Avalonia desktop app as a self-contained Linux x64 AppImage and a
+# plain tarball. Artifacts are deliberately not published from CI: a release still needs
+# a human check of the actual desktop build and its manifest entry.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, "features-*"]
+    paths:
+      - ".github/workflows/linux-bundles.yml"
+      - "desktop/**"
+      - "ui/Services/**"
+      - "core/**"
+      - "licenses/**"
+      - "THIRD-PARTY-NOTICES.md"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: linux-bundles-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  bundle:
+    name: Tunor AppImage · linux-x64
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Publish self-contained desktop app
+        run: dotnet publish desktop -c Release -r linux-x64 --self-contained true --nologo
+
+      - name: Assemble AppImage and archive
+        working-directory: desktop
+        run: bash make-appimage.sh
+
+      - name: Run the headless checks on Linux
+        run: dotnet run --project smoke -c Release --nologo
+        timeout-minutes: 10
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Tunor-Linux-x64-for-trying
+          path: |
+            desktop/build-linux/Tunor-*.AppImage
+            desktop/build-linux/Tunor-*-linux-x64.tar.gz
+          retention-days: 7
+          if-no-files-found: error
