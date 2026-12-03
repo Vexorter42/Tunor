@@ -3,66 +3,84 @@
         xmlns:v="using:Tunor.Desktop.Views"
         x:Class="Tunor.Desktop.MainWindow"
         Icon="avares://TunorDesktop/Assets/app.png"
-        Title="Tunor" Width="980" Height="660" MinWidth="860" MinHeight="560"
+        Title="Tunor" Width="1040" Height="720" MinWidth="760" MinHeight="560"
         Background="{StaticResource BgBrush}"
         WindowStartupLocation="CenterScreen">
 
-    <Grid x:Name="AppRoot" ColumnDefinitions="218,*">
+    <!-- A single shell for desktop and mobile-sized windows: content first, navigation last. -->
+    <Grid x:Name="AppRoot" RowDefinitions="Auto,*,Auto">
 
-        <!-- sidebar -->
-        <Border Grid.Column="0" Background="{StaticResource BgPanelBrush}"
-                BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,0,1,0">
-            <DockPanel Margin="14,18">
-                <StackPanel DockPanel.Dock="Top" Margin="8,0,8,18">
-                    <StackPanel Orientation="Horizontal" Spacing="10">
-                        <Border Width="26" Height="26" CornerRadius="7"
-                                Background="{StaticResource AccentSoftBrush}">
-                            <TextBlock Text="◉" FontSize="15" HorizontalAlignment="Center"
-                                       VerticalAlignment="Center"
-                                       Foreground="{StaticResource AccentBrush}"/>
-                        </Border>
-                        <TextBlock Text="Tunor" FontSize="21" FontWeight="Bold"
-                                   VerticalAlignment="Center"/>
-                    </StackPanel>
-                    <Border Classes="badge" HorizontalAlignment="Left" Margin="0,10,0,0">
+        <!-- quiet header: identity and live state, never competing with the page -->
+        <Border Grid.Row="0" Background="{StaticResource BgPanelBrush}"
+                BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,0,0,1"
+                Padding="24,16">
+            <Grid ColumnDefinitions="*,Auto">
+                <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                    <Border Width="28" Height="28" CornerRadius="8"
+                            Background="{StaticResource AccentSoftBrush}">
+                        <TextBlock Text="◉" FontSize="15" HorizontalAlignment="Center"
+                                   VerticalAlignment="Center" Foreground="{StaticResource AccentBrush}"/>
+                    </Border>
+                    <TextBlock Text="Tunor" FontSize="21" FontWeight="Bold"
+                               VerticalAlignment="Center"/>
+                    <Border Classes="badge" Margin="4,0,0,0" VerticalAlignment="Center">
                         <TextBlock x:Name="StateBadge" Text="—" FontSize="11.5"
-                                   FontWeight="SemiBold"
-                                   Foreground="{StaticResource AccentBrush}"/>
+                                   FontWeight="SemiBold" Foreground="{StaticResource AccentBrush}"/>
                     </Border>
                 </StackPanel>
-
-                <TextBlock DockPanel.Dock="Bottom" x:Name="VersionText" Classes="dim"
-                           Margin="8,12,0,0"/>
-
-                <StackPanel Spacing="2">
-                    <RadioButton Classes="nav" GroupName="nav" IsChecked="True"
-                                 Content="Главная" Tag="home" IsCheckedChanged="Nav_Checked"/>
-                    <RadioButton Classes="nav" GroupName="nav"
-                                 Content="Настройки" Tag="settings" IsCheckedChanged="Nav_Checked"/>
-                    <RadioButton Classes="nav" GroupName="nav"
-                                 Content="Правила" Tag="rules" IsCheckedChanged="Nav_Checked"/>
-                    <RadioButton Classes="nav" GroupName="nav"
-                                 Content="Конфиги" Tag="configs" IsCheckedChanged="Nav_Checked"/>
-                    <RadioButton Classes="nav" GroupName="nav"
-                                 Content="Туннели" Tag="tunnels" IsCheckedChanged="Nav_Checked"/>
-                    <RadioButton Classes="nav" GroupName="nav"
-                                 Content="Приложения" Tag="apps" IsCheckedChanged="Nav_Checked"/>
-                    <RadioButton Classes="nav" GroupName="nav"
-                                 Content="Соединения" Tag="conns" IsCheckedChanged="Nav_Checked"/>
-                    <RadioButton Classes="nav" GroupName="nav"
-                                 Content="Логи" Tag="logs" IsCheckedChanged="Nav_Checked"/>
-                    <RadioButton Classes="nav" GroupName="nav"
-                                 Content="Автозапуск" Tag="autostart" IsCheckedChanged="Nav_Checked"/>
-                </StackPanel>
-            </DockPanel>
+                <TextBlock Grid.Column="1" x:Name="VersionText" Classes="dim"
+                           VerticalAlignment="Center"/>
+            </Grid>
         </Border>
 
-        <!-- page -->
-        <ScrollViewer Grid.Column="1" Padding="28,24">
+        <ScrollViewer Grid.Row="1" Padding="28,24">
             <ContentControl x:Name="PageHost"/>
         </ScrollViewer>
 
-        <!-- Dialogs are drawn here, over everything: see DialogHost -->
-        <Grid x:Name="DialogLayers" Grid.ColumnSpan="2"/>
+        <!-- Bottom navigation keeps the same mental model on a wide window and on a phone. -->
+        <Border Grid.Row="2" Background="{StaticResource BgPanelBrush}"
+                BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,1,0,0"
+                Padding="12,8">
+            <UniformGrid Columns="9">
+                <RadioButton Classes="nav bottom" GroupName="nav" IsChecked="True"
+                             Content="Главная" Tag="home" IsCheckedChanged="Nav_Checked"/>
+                <RadioButton Classes="nav bottom" GroupName="nav"
+                             Content="Настройки" Tag="settings" IsCheckedChanged="Nav_Checked"/>
+                <RadioButton Classes="nav bottom" GroupName="nav"
+                             Content="Правила" Tag="rules" IsCheckedChanged="Nav_Checked"/>
+                <RadioButton Classes="nav bottom" GroupName="nav"
+                             Content="Конфиги" Tag="configs" IsCheckedChanged="Nav_Checked"/>
+                <RadioButton Classes="nav bottom" GroupName="nav"
+                             Content="Туннели" Tag="tunnels" IsCheckedChanged="Nav_Checked"/>
+                <RadioButton Classes="nav bottom" GroupName="nav"
+                             Content="Приложения" Tag="apps" IsCheckedChanged="Nav_Checked"/>
+                <RadioButton Classes="nav bottom" GroupName="nav"
+                             Content="Соединения" Tag="conns" IsCheckedChanged="Nav_Checked"/>
+                <RadioButton Classes="nav bottom" GroupName="nav"
+                             Content="Логи" Tag="logs" IsCheckedChanged="Nav_Checked"/>
+                <RadioButton Classes="nav bottom" GroupName="nav"
+                             Content="Автозапуск" Tag="autostart" IsCheckedChanged="Nav_Checked"/>
+            </UniformGrid>
+        </Border>
+
+        <!-- Drop target and dialogs sit above the complete shell. -->
+        <Border x:Name="DropOverlay" Grid.RowSpan="3" IsVisible="False"
+                Background="#E61A1E25" IsHitTestVisible="False">
+            <Border x:Name="DropFrame" Margin="40" CornerRadius="20" BorderThickness="2"
+                    BorderBrush="{StaticResource AccentBrush}"
+                    Background="{StaticResource BgPanelBrush}">
+                <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" MaxWidth="520">
+                    <TextBlock x:Name="DropTitle" Text="Отпустите файл" Classes="h1"
+                               HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap"
+                               Foreground="{StaticResource AccentBrush}"/>
+                    <TextBlock x:Name="DropHint"
+                               Text="Конфиг .conf будет определён автоматически — WARP или geo"
+                               Classes="dim" Margin="0,10,0,0"
+                               HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap"/>
+                </StackPanel>
+            </Border>
+        </Border>
+
+        <Grid x:Name="DialogLayers" Grid.RowSpan="3"/>
     </Grid>
 </Window>

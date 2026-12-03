@@ -179,6 +179,15 @@
         <Setter Property="IsVisible" Value="True"/>
     </Style>
 
+    <!-- The desktop shell uses the same bottom navigation as the mobile layout. -->
+    <Style Selector="RadioButton.nav.bottom">
+        <Setter Property="Padding" Value="8,8"/>
+        <Setter Property="Margin" Value="2,0"/>
+        <Setter Property="HorizontalContentAlignment" Value="Center"/>
+        <Setter Property="HorizontalAlignment" Value="Stretch"/>
+        <Setter Property="FontSize" Value="12"/>
+    </Style>
+
     <!-- inputs -->
     <Style Selector="TextBox">
         <Setter Property="Background" Value="{StaticResource BgInputBrush}"/>
