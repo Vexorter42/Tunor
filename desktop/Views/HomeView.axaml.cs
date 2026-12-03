@@ -117,6 +117,17 @@ public partial class HomeView : UserControl
 
     private async void Start_Click(object? sender, RoutedEventArgs e)
     {
+        if (!EngineService.IsRunning && RouteSafety.Warning(SettingsService.Load()) is { } warning)
+        {
+            var ask = new ConfirmWindow("Безопасность маршрута", warning, "Запустить");
+            await ask.ShowDialog(this);
+            if (!ask.Confirmed)
+            {
+                Refresh();
+                return;
+            }
+        }
+
         BtnStart.IsEnabled = false;
         StatusText.Text = "запускаю…";
         try
