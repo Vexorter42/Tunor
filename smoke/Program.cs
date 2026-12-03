@@ -84,6 +84,8 @@ internal static class Program
                       () => Task.Run(RouteChecks).GetAwaiter().GetResult(), failures);
                 Check("Точка WARP: чтение и замена Endpoint, только верные адреса, переключение с перезапуском и проверкой",
                       () => Task.Run(WarpEndpointChecks).GetAwaiter().GetResult(), failures);
+                Check("Защита TUN: прямой маршрут по умолчанию предупреждает до запуска",
+                      RouteSafetyChecks, failures);
                 Check("Здоровье туннелей: два промаха подряд, возврат с перерывом, общий отчёт, история, очистка",
                       () => Task.Run(HealthChecks).GetAwaiter().GetResult(), failures);
                 Check("Каталог списков: только годные записи, встроенный, свежий и сохранённый, добавление без повторов",
@@ -1165,6 +1167,18 @@ internal static class Program
     /// accepted, the choices and the way round them, and the whole switch — write, restart, look — against
     /// stand-ins for the engine and for Cloudflare.
     /// </summary>
+    private static void RouteSafetyChecks()
+    {
+        var directTun = new AppSettings { Tun = true, Final = "direct" };
+        var warning = RouteSafety.Warning(directTun);
+        if (warning is not { Length: > 0 } || !warning.Contains("TUN") || !warning.Contains("напрямую"))
+            throw new Exception("прямой маршрут при TUN не предупреждает");
+        if (RouteSafety.Warning(new AppSettings { Tun = true, Final = "proxy" }) != null)
+            throw new Exception("маршрут через WARP ошибочно предупреждён");
+        if (RouteSafety.Warning(new AppSettings { Tun = false, Final = "direct" }) != null)
+            throw new Exception("выключенный TUN ошибочно предупреждён");
+    }
+
     private static void WarpEndpointChecks()
     {
         const string conf = "[Interface]\r\nPrivateKey = KEY\r\nAddress = 172.16.0.2/32\r\nI1 = <b 0xce00>\r\n\r\n[Peer]\r\nPublicKey = PUB\r\nAllowedIPs = 0.0.0.0/0, ::/0\r\nEndpoint = engage.cloudflareclient.com:2408\r\nPersistentKeepalive = 25\r\n";

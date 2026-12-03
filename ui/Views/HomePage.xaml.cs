@@ -334,6 +334,10 @@ public partial class HomePage : UserControl
 
     private async void BtnStartOrRestart_Click(object sender, RoutedEventArgs e)
     {
+        if (!ProcessService.IsRunning && RouteSafety.Warning(SettingsService.Load()) is { } warning &&
+            Msg.Show(warning, "Безопасность маршрута", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes)
+            return;
+
         SetBusy(true);
         try
         {

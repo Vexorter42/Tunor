@@ -74,6 +74,7 @@
     <Compile Include="..\ui\Services\RulesetDownloader.cs" Link="Services\RulesetDownloader.cs" />
     <Compile Include="..\ui\Services\GitHubFetch.cs" Link="Services\GitHubFetch.cs" />
     <Compile Include="..\ui\Services\SettingsService.cs" Link="Services\SettingsService.cs" />
+    <Compile Include="..\ui\Services\RouteSafety.cs" Link="Services\RouteSafety.cs" />
     <Compile Include="..\ui\Services\Subscription.cs" Link="Services\Subscription.cs" />
     <Compile Include="..\ui\Services\TrafficRecorder.cs" Link="Services\TrafficRecorder.cs" />
     <Compile Include="..\ui\Services\TunnelService.cs" Link="Services\TunnelService.cs" />
