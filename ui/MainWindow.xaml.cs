@@ -51,7 +51,11 @@ public partial class MainWindow : Window
         EngineState.Provide(() => ProcessService.IsRunning, ProcessService.Note, () => ProcessService.LastFailure);
         EngineState.ProvideRestart(ProcessService.RestartAsync);
 
-        _ = TaskService.MigrateLegacyAsync();
+        _ = Task.Run(async () =>
+        {
+            await TaskService.MigrateLegacyAsync();
+            await TaskService.RepairBatteryAsync();
+        });
         // Records which program talks to which address, for the Apps page.
         TrafficRecorder.Start();
         UpdateStatus();

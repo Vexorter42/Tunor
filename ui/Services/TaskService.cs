@@ -10,6 +10,39 @@ public static class TaskService
     public static readonly string[] LegacyTaskNames = { "Nyx", "SSnet-UI", "SSnet" };
     public const string AutostartArg = "--autostart";
 
+    // Keep an existing task's action, triggers, principal and ACL. Only the two
+    // power conditions change; never replace a task needing stored credentials.
+    internal static (bool ok, string output) ConfigureBattery(string name)
+    {
+        try
+        {
+            dynamic service = System.Activator.CreateInstance(System.Type.GetTypeFromProgID("Schedule.Service")!)!;
+            service.Connect();
+            dynamic folder = service.GetFolder("\\");
+            dynamic task = folder.GetTask(name);
+            dynamic definition = task.Definition;
+            dynamic settings = definition.Settings;
+            if (!(bool)settings.DisallowStartIfOnBatteries && !(bool)settings.StopIfGoingOnBatteries)
+                return (true, "ok");
+            dynamic principal = definition.Principal;
+            if ((int)principal.LogonType != 3 || string.IsNullOrWhiteSpace((string)principal.UserId))
+                return (false, "Не удалось безопасно изменить условия питания задачи: неподдерживаемый тип учётной записи.");
+            string security = task.GetSecurityDescriptor(7);
+            settings.DisallowStartIfOnBatteries = false;
+            settings.StopIfGoingOnBatteries = false;
+            folder.RegisterTaskDefinition(name, definition, 36, principal.UserId, null, 3, security);
+            return (true, "ok");
+        }
+        catch (System.Exception ex) { return (false, "Не удалось настроить запуск от батареи: " + ex.Message); }
+    }
+
+    public static Task RepairBatteryAsync() => Task.Run(() =>
+    {
+        if (!IsInstalled()) return;
+        var result = ConfigureBattery(TaskName);
+        if (!result.ok) ProcessService.Note(result.output, true);
+    });
+
     public static bool IsInstalled() => QueryExists(TaskName);
 
     /// <summary>
@@ -51,8 +84,9 @@ public static class TaskService
                 return (false, "Не удалось определить путь к Tunor.exe");
 
             var trValue = $"\"{exe}\" {AutostartArg}";
-            return RunSchtasks("/create", "/tn", TaskName, "/tr", trValue,
+            var created = RunSchtasks("/create", "/tn", TaskName, "/tr", trValue,
                 "/sc", "onlogon", "/rl", "highest", "/f");
+            return created.ok ? ConfigureBattery(TaskName) : created;
         }
         catch (System.Exception ex)
         {
