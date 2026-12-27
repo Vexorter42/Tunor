@@ -1,0 +1,6 @@
+graphify-out/
+**/bin/
+**/obj/
+android/.gradle/
+android/app/build/
+build/
