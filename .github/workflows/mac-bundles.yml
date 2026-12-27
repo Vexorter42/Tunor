@@ -37,7 +37,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { arch: arm64, rid: osx-arm64, os: macos-15,       want: arm64,  out: build-mac }
+          - { arch: arm64, rid: osx-arm64, os: macos-26,       want: arm64,  out: build-mac }
           - { arch: x64,   rid: osx-x64,   os: macos-15-intel, want: x86_64, out: build-mac-x64 }
     steps:
       - uses: actions/checkout@v4
