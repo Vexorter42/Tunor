@@ -160,7 +160,7 @@ hdiutil detach "$MOUNT" -quiet || hdiutil detach "$MOUNT" -force -quiet
 MOUNT=""
 
 # UDZO: compressed and read-only, which is what a download should be.
-hdiutil convert "$RW" -format UDZO -imagekey zlib-level=9 -ov -quiet -o "$DMG" \
+hdiutil convert "$RW" -format UDZO -imagekey zlib-level=9 -ov -o "$DMG" \
   || { bad "hdiutil не сжал образ"; exit 1; }
 rm -f "$RW"
 
