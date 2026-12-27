@@ -62,8 +62,10 @@ DMG="$OUT_DIR/Tunor-$VERSION-$ARCH.dmg"
 # and the bundle structure intact where cp -r would not.
 STAGE="$(mktemp -d)"
 MOUNT=""
+RW=""
 cleanup() {
   [ -n "$MOUNT" ] && hdiutil detach "$MOUNT" -quiet 2>/dev/null
+  [ -n "$RW" ] && rm -f "$RW"
   rm -rf "$STAGE"
 }
 trap cleanup EXIT
@@ -156,12 +158,29 @@ APPLESCRIPT
 fi
 
 sync
-hdiutil detach "$MOUNT" -quiet || hdiutil detach "$MOUNT" -force -quiet
+hdiutil detach "$MOUNT" -quiet || hdiutil detach "$MOUNT" -force -quiet \
+  || { bad "не удалось отключить собственный черновой образ"; exit 1; }
 MOUNT=""
 
 # UDZO: compressed and read-only, which is what a download should be.
-hdiutil convert "$RW" -format UDZO -imagekey zlib-level=9 -ov -o "$DMG" \
-  || { bad "hdiutil не сжал образ"; exit 1; }
+# diskimages-helper can hold the just-detached image briefly on a CI Mac.
+# Retry only that temporary lock, preserving diagnostics for every other error.
+CONVERTED=0
+for DELAY in 1 2 3 4 5; do
+  if hdiutil convert "$RW" -format UDZO -imagekey zlib-level=9 -ov -o "$DMG" \
+      >"$STAGE/convert.log" 2>&1; then
+    CONVERTED=1
+    break
+  fi
+  if ! grep -Eq 'Resource temporarily unavailable|Resource busy' "$STAGE/convert.log"; then
+    cat "$STAGE/convert.log"
+    bad "hdiutil не сжал образ"
+    exit 1
+  fi
+  info "черновой образ ещё занят diskimages-helper; повтор через ${DELAY}с"
+  sleep "$DELAY"
+done
+[ "$CONVERTED" = 1 ] || { cat "$STAGE/convert.log"; bad "образ остался занят после повторов"; exit 1; }
 rm -f "$RW"
 
 ok "$DMG  ($(du -h "$DMG" | cut -f1))"
