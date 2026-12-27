@@ -92,6 +92,8 @@ data class Settings(
     val everything: String = DIRECT,
     /** Where traffic that no rule names goes: a tunnel's id, or empty for straight out. */
     val rest: String = "",
+    /** Presentation only; changing it does not restart the VPN. */
+    val navigationDisplay: String = "both",
     /** Before apps could be sent each its own way: the ones that alone used the VPN. No longer read; kept so that an old file still loads. */
     val apps: List<String> = emptyList(),
     val termsAccepted: Boolean = false,

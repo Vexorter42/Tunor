@@ -1,5 +1,9 @@
 using Tunor.Services;
 using System;
+using Avalonia;
+using Avalonia.Media;
+using Avalonia.Layout;
+using Path = Avalonia.Controls.Shapes.Path;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
@@ -12,12 +16,16 @@ public partial class MainWindow : Window
 {
     private readonly DispatcherTimer _tick = new() { Interval = TimeSpan.FromSeconds(2) };
 
+    private string _navigationDisplay = "both";
+
     public MainWindow()
     {
         InitializeComponent();
         DialogHost.Attach(this, AppRoot, DialogLayers);
         PageHost.Content = new HomeView();
         VersionText.Text = "v" + UpdateService.CurrentVersionString;
+        SizeChanged += (_, _) => FitNavigation();
+        ApplyNavigationDisplay(SettingsService.Load().NavigationDisplay);
 
         // The engine can be started or stopped from outside the app, so the badge follows
         // what is actually running rather than what this window last did.
@@ -83,6 +91,60 @@ public partial class MainWindow : Window
         StateBadge.Foreground = running
             ? this.FindResource("AccentBrush") as Avalonia.Media.IBrush
             : this.FindResource("TextDimBrush") as Avalonia.Media.IBrush;
+    }
+
+    public void ApplyNavigationDisplay(string display)
+    {
+        _navigationDisplay = display is "icons" or "text" ? display : "both";
+        display = _navigationDisplay;
+        var items = new (RadioButton Button, string Title, string Icon)[]
+        {
+            (HomeNav, "Главная", "M 2 9 L 9 3 L 16 9 M 4 8 V 16 H 14 V 8"),
+            (RulesNav, "Правила", "M 2 5 H 16 M 2 9 H 12 M 2 13 H 16"),
+            (AppsNav, "Приложения", "M 2 2 H 7 V 7 H 2 Z M 11 2 H 16 V 7 H 11 Z M 2 11 H 7 V 16 H 2 Z M 11 11 H 16 V 16 H 11 Z"),
+            (ConnectionsNav, "Соединения", "M 2 12 L 5 9 L 8 11 L 12 5 L 16 7"),
+            (SettingsNav, "Настройки", "M 2 4 H 16 M 2 9 H 16 M 2 14 H 16 M 6 2 V 6 M 12 7 V 11 M 7 12 V 16"),
+            (TunnelsNav, "Туннели", "M 3 6 H 14 M 11 3 L 14 6 L 11 9 M 15 12 H 4 M 7 9 L 4 12 L 7 15"),
+            (ConfigsNav, "Конфиги", "M 4 2 H 11 L 15 6 V 16 H 4 Z M 11 2 V 6 H 15"),
+            (LogsNav, "Логи", "M 4 2 H 14 V 16 H 4 Z M 6 6 H 12 M 6 9 H 12 M 6 12 H 10"),
+            (AutostartNav, "Автозапуск", "M 9 2 A 7 7 0 1 1 8.9 2 M 9 4 V 9 L 12 11")
+        };
+        foreach (var (button, title, icon) in items)
+        {
+            ToolTip.SetTip(button, title);
+            Avalonia.Automation.AutomationProperties.SetName(button, title);
+            var content = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
+            if (display != "text") content.Children.Add(new Path
+            {
+                Data = Geometry.Parse(icon), Width = 18, Height = 18, Stretch = Stretch.Uniform,
+                HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center,
+                Stroke = Brushes.White, StrokeThickness = 1.4
+            });
+            if (display != "icons") content.Children.Add(new TextBlock { Text = title, VerticalAlignment = VerticalAlignment.Center });
+            button.Content = content;
+        }
+        FitNavigation();
+    }
+
+    private void FitNavigation()
+    {
+        // Linux also has an Applications tab. Keep the chosen labels and
+        // icons visible together instead of dropping a tab on smaller screens.
+        var width = ClientSize.Width > 0 ? ClientSize.Width : Width;
+        var narrow = width < 1320;
+        var compact = width < 820;
+        var stacked = narrow && _navigationDisplay == "both";
+        foreach (var item in NavigationButtons.Children)
+        {
+            if (item is not RadioButton { Content: StackPanel content } button) continue;
+            button.Padding = stacked ? new Thickness(compact ? 6 : 8, 6) : new Thickness(narrow ? 8 : 12, 10);
+            button.MinWidth = stacked ? (compact ? 64 : 72) : 44;
+            button.MinHeight = 44;
+            content.Orientation = stacked ? Orientation.Vertical : Orientation.Horizontal;
+            content.Spacing = stacked ? 4 : 8;
+            foreach (var child in content.Children)
+                if (child is TextBlock label) label.FontSize = stacked ? (compact ? 11.5 : 12) : 13.5;
+        }
     }
 
     private void Nav_Checked(object? sender, RoutedEventArgs e)

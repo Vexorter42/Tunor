@@ -23,6 +23,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -48,6 +51,7 @@ fun HomeScreen(vm: MainViewModel, padding: PaddingValues, onToggle: () -> Unit) 
     val working = ConfigBuilder.live(state.tunnels)
     val running = phase == Phase.Started
     val busy = phase == Phase.Starting
+    var detailsOpen by remember { mutableStateOf(false) }
 
     Column(
         Modifier.padding(padding).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 16.dp),
@@ -56,11 +60,11 @@ fun HomeScreen(vm: MainViewModel, padding: PaddingValues, onToggle: () -> Unit) 
         Text("Главная", fontSize = 26.sp, fontWeight = FontWeight.Bold)
 
         Panel(Modifier.fillMaxWidth()) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
                 Box(
                     Modifier.size(12.dp).clip(CircleShape).background(
                         when {
-                            running -> Palette.Accent
+                            running -> Palette.Success
                             phase is Phase.Failed -> Palette.Danger
                             else -> Palette.Dim
                         },
@@ -97,11 +101,13 @@ fun HomeScreen(vm: MainViewModel, padding: PaddingValues, onToggle: () -> Unit) 
                 onClick = onToggle,
                 enabled = !busy,
                 modifier = Modifier.fillMaxWidth().height(52.dp),
-                colors = if (running) ButtonDefaults.buttonColors(containerColor = Palette.Danger, contentColor = Palette.OnAccent) else ButtonDefaults.buttonColors(),
+                colors = ButtonDefaults.buttonColors(),
             ) {
                 if (busy) CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp, color = Palette.OnAccent)
                 else Text(if (running) "Остановить" else "Запустить", fontWeight = FontWeight.SemiBold, fontSize = 16.sp)
             }
+            Text("Без совпадения с правилами: " + if (state.settings.rest.isEmpty()) "напрямую" else ConfigBuilder.titleOf(state.settings.rest, state.tunnels),
+                color = Palette.Dim, fontSize = 12.sp, modifier = Modifier.padding(top = 14.dp))
         }
 
         // The tunnel is going round the mobile network's cut-off by its own decision: said at the top, where it is seen at once.
@@ -145,7 +151,10 @@ fun HomeScreen(vm: MainViewModel, padding: PaddingValues, onToggle: () -> Unit) 
             }
         }
 
-        Panel(Modifier.fillMaxWidth()) {
+        OutlinedButton(onClick = { detailsOpen = !detailsOpen }, modifier = Modifier.fillMaxWidth()) {
+            Text(if (detailsOpen) "Скрыть подключения и диагностику" else "Подключения и диагностика")
+        }
+        if (detailsOpen) Panel(Modifier.fillMaxWidth()) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     Text("Всё остальное", fontWeight = FontWeight.SemiBold)
@@ -160,7 +169,7 @@ fun HomeScreen(vm: MainViewModel, padding: PaddingValues, onToggle: () -> Unit) 
             }
         }
 
-        Panel(Modifier.fillMaxWidth()) {
+        if (detailsOpen) Panel(Modifier.fillMaxWidth()) {
             Text("Проверка соединения", fontWeight = FontWeight.SemiBold, fontSize = 16.sp)
             Text(
                 "Спрашивает у Cloudflare, откуда виден запрос: через каждый туннель и напрямую. Если страна не твоя, туннель работает.",

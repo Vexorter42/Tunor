@@ -1,8 +1,5 @@
-<UserControl xmlns="https://github.com/avaloniaui"
-             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:v="using:Tunor.Desktop.Views"
-             x:Class="Tunor.Desktop.Views.HomeView">
-    <StackPanel Spacing="16">
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:v="using:Tunor.Desktop.Views" x:Class="Tunor.Desktop.Views.HomeView">
+    <StackPanel Spacing="16" MaxWidth="720" HorizontalAlignment="Stretch">
 
         <StackPanel>
             <TextBlock Text="Главная" Classes="h1"/>
@@ -10,48 +7,37 @@
         </StackPanel>
 
         <!-- Appears when the background check finds a newer version. -->
-        <Border x:Name="UpdateBanner" Classes="card" IsVisible="False"
-                Background="{StaticResource AccentSoftBrush}"
-                BorderBrush="{StaticResource AccentBrush}">
+        <Border x:Name="UpdateBanner" Classes="card" IsVisible="False" Background="{StaticResource AccentSoftBrush}" BorderBrush="{StaticResource AccentBrush}">
             <Grid ColumnDefinitions="*,Auto">
                 <StackPanel VerticalAlignment="Center" Spacing="4" Margin="0,0,16,0">
                     <TextBlock x:Name="UpdateBannerTitle" Classes="h2" Text="Доступна новая версия"/>
                     <TextBlock x:Name="UpdateBannerText" Classes="dim" TextWrapping="Wrap"/>
                 </StackPanel>
-                <Button x:Name="BtnUpdateNow" Grid.Column="1" Classes="primary"
-                        Content="↓  Обновиться" MinWidth="170" VerticalAlignment="Center"
-                        Click="UpdateNow_Click"/>
+                <Button x:Name="BtnUpdateNow" Grid.Column="1" Classes="primary" Content="↓  Обновиться" MinWidth="170" VerticalAlignment="Center" Click="UpdateNow_Click"/>
             </Grid>
         </Border>
 
-        <Border Classes="card">
+        <Border x:Name="MainStatusCard" Classes="card" Padding="32,40">
             <StackPanel Spacing="14">
-                <TextBlock Text="Состояние" Classes="h2"/>
-                <StackPanel Orientation="Horizontal" Spacing="10">
+                <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Center">
                     <Ellipse x:Name="StateDot" Width="10" Height="10" VerticalAlignment="Center"/>
-                    <TextBlock x:Name="StateText" VerticalAlignment="Center"/>
+                    <TextBlock x:Name="StateText" VerticalAlignment="Center" FontSize="22" TextWrapping="Wrap" MaxWidth="460"/>
                 </StackPanel>
-                <WrapPanel>
-                    <Button x:Name="BtnStart" Classes="primary" Content="▶  Запустить"
-                            MinWidth="160" Margin="0,0,10,6" Click="Start_Click"/>
-                    <Button x:Name="BtnStop" Classes="danger" Content="■  Остановить"
-                            MinWidth="140" Margin="0,0,10,6" Click="Stop_Click"/>
-                    <Button x:Name="BtnStopElevated" Classes="danger" IsVisible="False"
-                            Content="■  Остановить с правами" MinWidth="200"
-                            Margin="0,0,10,6" Click="StopElevated_Click"/>
-                </WrapPanel>
+                <StackPanel Width="280" HorizontalAlignment="Center" Spacing="8">
+                    <Button x:Name="BtnStart" Classes="primary" Content="Запустить" HorizontalAlignment="Stretch" Click="Toggle_Click" MinHeight="56" FontSize="17"/>
+                    <Button x:Name="BtnStop" Classes="ghost" Content="Перезапустить" HorizontalAlignment="Stretch" MinHeight="48" Click="Start_Click"/>
+                    <Button x:Name="BtnStopElevated" Classes="danger" IsVisible="False" Content="Остановить с правами" HorizontalAlignment="Stretch" MinHeight="56" FontSize="17" Click="StopElevated_Click"/>
+                </StackPanel>
                 <TextBlock x:Name="StatusText" Classes="dim" TextWrapping="Wrap"/>
-                <TextBlock x:Name="StateHint" Classes="dim" TextWrapping="Wrap"
-                           IsVisible="False" Foreground="{StaticResource AccentBrush}"/>
-            </StackPanel>
+                <TextBlock x:Name="StateHint" Classes="dim" TextWrapping="Wrap" IsVisible="False" Foreground="{StaticResource AccentBrush}"/>
+            <TextBlock x:Name="RouteSummary" TextAlignment="Center" TextWrapping="Wrap" Margin="0,20,0,0" Classes="dim"/></StackPanel>
         </Border>
 
         <!-- the tutorial, offered once to someone who used the program before it had one -->
         <Border x:Name="TutorialCard" Classes="card" IsVisible="False">
             <StackPanel Spacing="8">
                 <TextBlock Text="Обучение за три минуты" Classes="h2"/>
-                <TextBlock Classes="dim" TextWrapping="Wrap"
-                           Text="Короткие анимации и вопросы: как работают правила, где взять конфиг и что делать, если что-то не открывается. Поможет и тем, кто давно пользуется."/>
+                <TextBlock Classes="dim" TextWrapping="Wrap" Text="Короткие анимации и вопросы: как работают правила, где взять конфиг и что делать, если что-то не открывается. Поможет и тем, кто давно пользуется."/>
                 <StackPanel Orientation="Horizontal" Spacing="8">
                     <Button Classes="primary" Content="Пройти" MinWidth="120" Click="StartTutorial_Click"/>
                     <Button Classes="ghost" Content="Не сейчас" Click="SkipTutorial_Click"/>
@@ -68,15 +54,14 @@
             </StackPanel>
         </Border>
 
-        <Border Classes="card">
+        <!-- What the monitor has seen of each tunnel -->
+        <Expander x:Name="ConnectionDetails" Classes="details" Header="Подключения и диагностика" HorizontalAlignment="Stretch"><StackPanel Spacing="16" Margin="0,16,0,0"><Border Classes="card">
             <Grid ColumnDefinitions="*,Auto">
                 <StackPanel Grid.Column="0">
                     <TextBlock Text="Нравится проект?" Classes="h2"/>
-                    <TextBlock Classes="dim" Margin="0,4,0,0" TextWrapping="Wrap"
-                               Text="Поддержи разработку любой суммой — это помогает держать проект живым."/>
+                    <TextBlock Classes="dim" Margin="0,4,0,0" TextWrapping="Wrap" Text="Поддержи разработку любой суммой — это помогает держать проект живым."/>
                 </StackPanel>
-                <Button Grid.Column="1" Classes="primary" Content="❤  Поддержать"
-                        VerticalAlignment="Center" Click="Donate_Click"/>
+                <Button Grid.Column="1" Classes="primary" Content="❤  Поддержать" VerticalAlignment="Center" Click="Donate_Click"/>
             </Grid>
         </Border>
 
@@ -88,12 +73,9 @@
                 <!-- A row that cannot wrap pushes its last button off the card, which is
                      what happened to "Установить службу" on a narrow window. -->
                 <WrapPanel Margin="0,4,0,0">
-                    <Button x:Name="BtnService" Classes="ghost" Content="Проверить снова"
-                            Margin="0,0,8,6" Click="Service_Click"/>
-                    <Button x:Name="BtnInstall" Classes="primary"
-                            Margin="0,0,8,6" IsVisible="False" Click="Install_Click"/>
-                    <Button x:Name="BtnUninstall" Classes="ghost"
-                            Margin="0,0,8,6" IsVisible="False" Click="Uninstall_Click"/>
+                    <Button x:Name="BtnService" Classes="ghost" Content="Проверить снова" Margin="0,0,8,6" Click="Service_Click"/>
+                    <Button x:Name="BtnInstall" Classes="primary" Margin="0,0,8,6" IsVisible="False" Click="Install_Click"/>
+                    <Button x:Name="BtnUninstall" Classes="ghost" Margin="0,0,8,6" IsVisible="False" Click="Uninstall_Click"/>
                 </WrapPanel>
             </StackPanel>
         </Border>
@@ -103,21 +85,17 @@
                 <Grid ColumnDefinitions="*,Auto">
                     <StackPanel Grid.Column="0">
                         <TextBlock Text="Проверка соединения" Classes="h2"/>
-                        <TextBlock Classes="dim" Margin="0,4,0,0" TextWrapping="Wrap"
-                                   Text="Отправляет запрос через каждый туннель и показывает, откуда он вышел"/>
+                        <TextBlock Classes="dim" Margin="0,4,0,0" TextWrapping="Wrap" Text="Отправляет запрос через каждый туннель и показывает, откуда он вышел"/>
                     </StackPanel>
-                    <Button Grid.Column="1" x:Name="BtnCheck" Content="Проверить"
-                            VerticalAlignment="Center" Click="Check_Click"/>
+                    <Button Grid.Column="1" x:Name="BtnCheck" Content="Проверить" VerticalAlignment="Center" Click="Check_Click"/>
                 </Grid>
                 <ItemsControl x:Name="CheckList">
                     <ItemsControl.ItemTemplate>
                         <DataTemplate x:DataType="v:HomeView+CheckRow">
                             <Grid ColumnDefinitions="130,24,*,100,Auto" Margin="0,3">
                                 <TextBlock Grid.Column="0" Text="{Binding Name}" FontWeight="SemiBold"/>
-                                <TextBlock Grid.Column="1" Text="{Binding Mark}"
-                                           Foreground="{Binding MarkBrush}"/>
-                                <TextBlock Grid.Column="2" Text="{Binding Ip}"
-                                           FontFamily="Consolas,Menlo,monospace"/>
+                                <TextBlock Grid.Column="1" Text="{Binding Mark}" Foreground="{Binding MarkBrush}"/>
+                                <TextBlock Grid.Column="2" Text="{Binding Ip}" FontFamily="Consolas,Menlo,monospace"/>
                                 <TextBlock Grid.Column="3" Text="{Binding Country}" Classes="dim"/>
                                 <TextBlock Grid.Column="4" Text="{Binding Note}" Classes="dim"/>
                             </Grid>
@@ -125,17 +103,14 @@
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
                 <TextBlock x:Name="CheckNote" Classes="dim" TextWrapping="Wrap"/>
-                <Button Content="Точка выхода WARP…" HorizontalAlignment="Left" Click="WarpPoint_Click"
-                        ToolTip.Tip="Другой адрес WARP — другой дата-центр Cloudflare: помогает, когда сайт через WARP не открывается"/>
+                <Button Content="Точка выхода WARP…" HorizontalAlignment="Left" Click="WarpPoint_Click" ToolTip.Tip="Другой адрес WARP — другой дата-центр Cloudflare: помогает, когда сайт через WARP не открывается"/>
             </StackPanel>
         </Border>
 
-        <!-- What the monitor has seen of each tunnel -->
         <Border Classes="card">
             <StackPanel Spacing="8">
                 <TextBlock Text="Стабильность туннелей" Classes="h2"/>
-                <TextBlock Classes="dim" TextWrapping="Wrap"
-                           Text="Пока движок работает, Tunor раз в несколько минут проверяет каждый туннель и помнит ответы неделю"/>
+                <TextBlock Classes="dim" TextWrapping="Wrap" Text="Пока движок работает, Tunor раз в несколько минут проверяет каждый туннель и помнит ответы неделю"/>
                 <StackPanel x:Name="HealthList" Spacing="4" Margin="0,4,0,0"/>
                 <TextBlock x:Name="HealthNote" Classes="dim" TextWrapping="Wrap"/>
             </StackPanel>
@@ -147,15 +122,11 @@
             <StackPanel Spacing="10">
                 <TextBlock Text="Обновления" Classes="h2"/>
                 <TextBlock x:Name="VersionText" Classes="dim"/>
-                <TextBlock x:Name="InstallHint" TextWrapping="Wrap" IsVisible="False"
-                           Foreground="{StaticResource DangerBrush}"/>
+                <TextBlock x:Name="InstallHint" TextWrapping="Wrap" IsVisible="False" Foreground="{StaticResource DangerBrush}"/>
                 <StackPanel Orientation="Horizontal" Spacing="14">
-                    <Button x:Name="BtnUpdate" Content="↓  Проверить обновления"
-                            Click="Update_Click"/>
-                    <Button x:Name="BtnInstallUpdate" Classes="primary" Content="Обновить"
-                            Click="InstallUpdate_Click" IsVisible="False"/>
-                    <TextBlock x:Name="UpdateStatus" Classes="dim" VerticalAlignment="Center"
-                               TextWrapping="Wrap"/>
+                    <Button x:Name="BtnUpdate" Content="↓  Проверить обновления" Click="Update_Click"/>
+                    <Button x:Name="BtnInstallUpdate" Classes="primary" Content="Обновить" Click="InstallUpdate_Click" IsVisible="False"/>
+                    <TextBlock x:Name="UpdateStatus" Classes="dim" VerticalAlignment="Center" TextWrapping="Wrap"/>
                 </StackPanel>
             </StackPanel>
         </Border>
@@ -164,14 +135,10 @@
             <StackPanel Spacing="10">
                 <TextBlock Text="Быстрые ссылки" Classes="h2"/>
                 <WrapPanel>
-                    <Button Content="Открыть папку приложения" Margin="0,0,8,6"
-                            Tag="root" Click="OpenPath_Click"/>
-                    <Button Content="Открыть settings.json" Margin="0,0,8,6"
-                            Tag="settings" Click="OpenPath_Click"/>
-                    <Button Content="Открыть config.json" Margin="0,0,8,6"
-                            Tag="config" Click="OpenPath_Click"/>
-                    <Button Content="Открыть rules.json" Margin="0,0,8,6"
-                            Tag="rules" Click="OpenPath_Click"/>
+                    <Button Content="Открыть папку приложения" Margin="0,0,8,6" Tag="root" Click="OpenPath_Click"/>
+                    <Button Content="Открыть settings.json" Margin="0,0,8,6" Tag="settings" Click="OpenPath_Click"/>
+                    <Button Content="Открыть config.json" Margin="0,0,8,6" Tag="config" Click="OpenPath_Click"/>
+                    <Button Content="Открыть rules.json" Margin="0,0,8,6" Tag="rules" Click="OpenPath_Click"/>
                 </WrapPanel>
             </StackPanel>
         </Border>
@@ -185,5 +152,5 @@
 
 
 
-    </StackPanel>
+    </StackPanel></Expander></StackPanel>
 </UserControl>

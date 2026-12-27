@@ -1,19 +1,4 @@
-<Window x:Class="Tunor.MainWindow"
-        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:views="clr-namespace:Tunor.Views"
-        Title="Tunor" Height="640" Width="940"
-        MinHeight="500" MinWidth="780"
-        Background="{StaticResource BgBrush}"
-        Foreground="{StaticResource TextBrush}"
-        WindowStartupLocation="CenterScreen"
-        ShowInTaskbar="True"
-        Visibility="Visible"
-        Icon="Assets/app.ico"
-        AllowDrop="True"
-        DragEnter="Window_DragEnter" DragOver="Window_DragOver"
-        DragLeave="Window_DragLeave" Drop="Window_Drop"
-        KeyDown="Window_KeyDown">
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:views="clr-namespace:Tunor.Views" x:Class="Tunor.MainWindow" Title="Tunor" Height="640" Width="940" MinHeight="500" MinWidth="780" Background="{StaticResource BgBrush}" Foreground="{StaticResource TextBrush}" WindowStartupLocation="CenterScreen" ShowInTaskbar="True" Visibility="Visible" Icon="Assets/app.ico" AllowDrop="True" DragEnter="Window_DragEnter" DragOver="Window_DragOver" DragLeave="Window_DragLeave" Drop="Window_Drop" KeyDown="Window_KeyDown">
 
     <!-- The window has no system title bar (FrameChrome): the app's own is the first row. -->
     <Grid>
@@ -24,84 +9,55 @@
     <views:TitleBar Grid.Row="0"/>
 
     <Grid x:Name="AppRoot" Grid.Row="1">
-        <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="218"/>
-            <ColumnDefinition Width="*"/>
-        </Grid.ColumnDefinitions>
-
-        <!-- Sidebar -->
-        <Border Grid.Column="0" Background="{StaticResource BgPanelBrush}"
-                BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,0,1,0">
-            <DockPanel LastChildFill="True">
-                <!-- Header -->
-                <StackPanel DockPanel.Dock="Top" Margin="22,26,22,22">
-                    <StackPanel Orientation="Horizontal">
-                        <Image Source="Assets/app.png" Width="30" Height="30"
-                               RenderOptions.BitmapScalingMode="HighQuality"/>
-                        <TextBlock Text="Tunor" Style="{StaticResource H1}"
-                                   Margin="11,0,0,0" VerticalAlignment="Center"/>
-                    </StackPanel>
-                    <Border x:Name="StatusPill" Style="{StaticResource Badge}"
-                            HorizontalAlignment="Left" Margin="0,16,0,0">
-                        <StackPanel Orientation="Horizontal">
-                            <Ellipse x:Name="StatusDot" Width="7" Height="7"
-                                     Fill="{StaticResource DangerBrush}" VerticalAlignment="Center"/>
-                            <TextBlock x:Name="StatusText" Text="Остановлен" Margin="7,0,0,0"
-                                       FontSize="11.5" FontWeight="SemiBold" VerticalAlignment="Center"
-                                       Foreground="{StaticResource TextDimBrush}"/>
-                        </StackPanel>
-                    </Border>
+        <Grid.RowDefinitions><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+        <Grid.Resources>
+            <Style x:Key="BottomNavButton" TargetType="RadioButton">
+                <Setter Property="Foreground" Value="#D7DBD9"/>
+                <Setter Property="Padding" Value="14,9"/>
+                <Setter Property="Margin" Value="2,0"/>
+                <Setter Property="Cursor" Value="Hand"/>
+                <Setter Property="Template">
+                    <Setter.Value><ControlTemplate TargetType="RadioButton">
+                        <Border x:Name="NavBorder" Padding="{TemplateBinding Padding}" CornerRadius="8" Background="Transparent">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="NavBorder" Property="Background" Value="#444748"/></Trigger>
+                            <Trigger Property="IsChecked" Value="True"><Setter TargetName="NavBorder" Property="Background" Value="#565A59"/><Setter Property="Foreground" Value="White"/></Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate></Setter.Value>
+                </Setter>
+            </Style>
+        </Grid.Resources>
+        <ContentControl x:Name="PageHost" Grid.Row="0"/>
+        <Border Grid.Row="1" Background="#222526" BorderBrush="#4A4E4C" BorderThickness="0,1,0,0" Padding="8">
+            <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                    <RadioButton x:Name="NavHome" Content="Главная" ToolTip="Главная" GroupName="Nav" Tag="home" Style="{StaticResource BottomNavButton}" Checked="Nav_Checked" IsChecked="True"/>
+                    <RadioButton x:Name="NavRules" Content="Правила" ToolTip="Правила" GroupName="Nav" Tag="rules" Style="{StaticResource BottomNavButton}" Checked="Nav_Checked"/>
+                    <RadioButton x:Name="NavApps" Content="Приложения" ToolTip="Приложения" GroupName="Nav" Tag="apps" Style="{StaticResource BottomNavButton}" Checked="Nav_Checked"/>
+                    <RadioButton x:Name="NavConnections" Content="Соединения" ToolTip="Соединения" GroupName="Nav" Tag="connections" Style="{StaticResource BottomNavButton}" Checked="Nav_Checked"/>
+                    <RadioButton x:Name="NavSettings" Content="Настройки" ToolTip="Настройки" GroupName="Nav" Tag="settings" Style="{StaticResource BottomNavButton}" Checked="Nav_Checked"/>
+                    <RadioButton x:Name="NavConfigs" Content="Конфиги" ToolTip="Конфиги" GroupName="Nav" Tag="configs" Style="{StaticResource BottomNavButton}" Checked="Nav_Checked"/>
+                    <RadioButton x:Name="NavLogs" Content="Логи" ToolTip="Логи" GroupName="Nav" Tag="logs" Style="{StaticResource BottomNavButton}" Checked="Nav_Checked"/>
+                    <RadioButton x:Name="NavAutostart" Content="Автозапуск" ToolTip="Автозапуск" GroupName="Nav" Tag="autostart" Style="{StaticResource BottomNavButton}" Checked="Nav_Checked"/>
                 </StackPanel>
-
-                <!-- Footer (version) -->
-                <TextBlock x:Name="VersionLabel" DockPanel.Dock="Bottom" Text="v1.0" Margin="22,0,22,18"
-                           Style="{StaticResource Dim}"/>
-
-                <!-- Nav -->
-                <StackPanel Margin="14,0">
-                    <RadioButton x:Name="NavHome" Content="Главная" Style="{StaticResource NavButton}"
-                                 GroupName="Nav" IsChecked="True" Checked="Nav_Checked" Tag="home"/>
-                    <RadioButton x:Name="NavSettings" Content="Настройки" Style="{StaticResource NavButton}"
-                                 GroupName="Nav" Checked="Nav_Checked" Tag="settings"/>
-                    <RadioButton x:Name="NavRules" Content="Правила" Style="{StaticResource NavButton}"
-                                 GroupName="Nav" Checked="Nav_Checked" Tag="rules"/>
-                    <RadioButton x:Name="NavConfigs" Content="Конфиги" Style="{StaticResource NavButton}"
-                                 GroupName="Nav" Checked="Nav_Checked" Tag="configs"/>
-                    <RadioButton x:Name="NavApps" Content="Приложения" Style="{StaticResource NavButton}"
-                                 GroupName="Nav" Checked="Nav_Checked" Tag="apps"/>
-                    <RadioButton x:Name="NavConnections" Content="Соединения" Style="{StaticResource NavButton}"
-                                 GroupName="Nav" Checked="Nav_Checked" Tag="connections"/>
-                    <RadioButton x:Name="NavLogs" Content="Логи" Style="{StaticResource NavButton}"
-                                 GroupName="Nav" Checked="Nav_Checked" Tag="logs"/>
-                    <RadioButton x:Name="NavAutostart" Content="Автозапуск" Style="{StaticResource NavButton}"
-                                 GroupName="Nav" Checked="Nav_Checked" Tag="autostart"/>
-                </StackPanel>
-            </DockPanel>
+            </ScrollViewer>
         </Border>
-
-        <!-- Content -->
-        <ContentControl x:Name="PageHost" Grid.Column="1"/>
+        <Border x:Name="StatusPill" Visibility="Collapsed"><StackPanel><Ellipse x:Name="StatusDot"/><TextBlock x:Name="StatusText"/><TextBlock x:Name="VersionLabel"/></StackPanel></Border>
 
         <!-- Drop target overlay -->
-        <Border x:Name="DropOverlay" Grid.ColumnSpan="2" Visibility="Collapsed"
-                Background="#E61A1E25" IsHitTestVisible="False">
-            <Border x:Name="DropFrame" Margin="40" CornerRadius="20" BorderThickness="2"
-                    BorderBrush="{StaticResource AccentBrush}"
-                    Background="{StaticResource BgPanelBrush}">
+        <Border x:Name="DropOverlay" Grid.RowSpan="2" Visibility="Collapsed" Background="#E61A1E25" IsHitTestVisible="False">
+            <Border x:Name="DropFrame" Margin="40" CornerRadius="20" BorderThickness="2" BorderBrush="{StaticResource AccentBrush}" Background="{StaticResource BgPanelBrush}">
                 <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" MaxWidth="520">
-                    <TextBlock x:Name="DropTitle" Text="Отпустите файл" Style="{StaticResource H1}"
-                               HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap"
-                               Foreground="{StaticResource AccentBrush}"/>
-                    <TextBlock x:Name="DropHint"
-                               Text="Конфиг .conf будет определён автоматически — WARP или geo"
-                               Style="{StaticResource Dim}" Margin="0,10,0,0"
-                               HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap"/>
+                    <TextBlock x:Name="DropTitle" Text="Отпустите файл" Style="{StaticResource H1}" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap" Foreground="{StaticResource AccentBrush}"/>
+                    <TextBlock x:Name="DropHint" Text="Конфиг .conf будет определён автоматически — WARP или geo" Style="{StaticResource Dim}" Margin="0,10,0,0" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap"/>
                 </StackPanel>
             </Border>
         </Border>
 
         <!-- Dialogs are drawn here, over everything: see DialogHost -->
-        <Grid x:Name="DialogLayers" Grid.ColumnSpan="2"/>
+        <Grid x:Name="DialogLayers" Grid.RowSpan="2"/>
     </Grid>
     </Grid>
 </Window>

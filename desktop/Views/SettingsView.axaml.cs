@@ -21,12 +21,22 @@ public partial class SettingsView : UserControl
         Load();
     }
 
+    private void NavigationDisplay_Changed(object? sender, SelectionChangedEventArgs e)
+    {
+        if (_loading || NavigationDisplay.SelectedItem is not ComboBoxItem { Tag: string value }) return;
+        _settings.NavigationDisplay = value;
+        SettingsService.Save(_settings);
+        if (TopLevel.GetTopLevel(this) is Tunor.Desktop.MainWindow window) window.ApplyNavigationDisplay(_settings.NavigationDisplay);
+    }
+
     private void Load()
     {
         _loading = true;
         try
         {
             _settings = SettingsService.Load();
+            foreach (var item in NavigationDisplay.Items.OfType<ComboBoxItem>())
+                if ((string?)item.Tag == _settings.NavigationDisplay) NavigationDisplay.SelectedItem = item;
             PathText.Text = Paths.SettingsJson;
             ChkTun.IsChecked = _settings.Tun;
             ChkProxy.IsChecked = _settings.Proxy;

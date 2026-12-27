@@ -24,6 +24,7 @@ public partial class MainWindow : Window
     private readonly AutostartPage _autostart = new();
 
     private TrayIcon? _tray;
+    private string _navigationDisplay = "both";
 
     public MainWindow()
     {
@@ -32,6 +33,9 @@ public partial class MainWindow : Window
         DialogHost.Attach(this, AppRoot, DialogLayers);
         PageHost.Content = _home;
         VersionLabel.Text = "v" + Services.UpdateService.CurrentVersionString;
+        _settings.NavigationDisplayChanged += ApplyNavigationDisplay;
+        SizeChanged += (_, _) => FitNavigation();
+        ApplyNavigationDisplay(SettingsService.Load().NavigationDisplay);
 
         // Rebuild config.json if it is missing or still in the old engine's format.
         ConfigGenerator.EnsureCompatible();
@@ -226,6 +230,23 @@ public partial class MainWindow : Window
 
         _tray?.UpdateStatus(running);
     }
+
+    private (RadioButton Button, string Title, string Icon)[] NavigationItems() => new (RadioButton, string, string)[]
+        {
+            (NavHome, "Главная", "\uE80F"), (NavRules, "Правила", "\uE8AB"),
+            (NavApps, "Приложения", "\uE71D"), (NavConnections, "Соединения", "\uE774"),
+            (NavSettings, "Настройки", "\uE713"), (NavConfigs, "Конфиги", "\uE8B7"),
+            (NavLogs, "Логи", "\uE8A5"), (NavAutostart, "Автозапуск", "\uE823")
+        };
+
+    private void ApplyNavigationDisplay(string display)
+    {
+        _navigationDisplay = display is "icons" or "text" ? display : "both";
+        NavigationBarPresenter.Apply(NavigationItems(), _navigationDisplay, ActualWidth);
+    }
+
+    private void FitNavigation() => NavigationBarPresenter.Fit(
+        NavigationItems().Select(item => item.Button), _navigationDisplay, ActualWidth);
 
     private void Nav_Checked(object sender, RoutedEventArgs e)
     {

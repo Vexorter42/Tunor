@@ -9,18 +9,18 @@
 
 
     <!-- ======================= Palette ======================= -->
-    <Color x:Key="BgColor">#FF1A1E25</Color>
-    <Color x:Key="BgPanelColor">#FF242932</Color>
-    <Color x:Key="BgInputColor">#FF1F242B</Color>
-    <Color x:Key="BgHoverColor">#FF2E343E</Color>
-    <Color x:Key="AccentColor">#FF3DDC5C</Color>
-    <Color x:Key="AccentHoverColor">#FF5BE877</Color>
-    <Color x:Key="AccentSoftColor">#383DDC5C</Color>
+    <Color x:Key="BgColor">#FF191B1C</Color>
+    <Color x:Key="BgPanelColor">#FF292C2D</Color>
+    <Color x:Key="BgInputColor">#FF222526</Color>
+    <Color x:Key="BgHoverColor">#FF393C3D</Color>
+    <Color x:Key="AccentColor">#FFE2E4E2</Color>
+    <Color x:Key="AccentHoverColor">#FFF3F4F3</Color>
+    <Color x:Key="AccentSoftColor">#38E2E4E2</Color>
     <Color x:Key="DangerColor">#FFFF6B6B</Color>
     <Color x:Key="SuccessColor">#FF3DDC5C</Color>
     <Color x:Key="TextColor">#FFF4F6F7</Color>
-    <Color x:Key="TextDimColor">#FF959DA9</Color>
-    <Color x:Key="BorderColor">#FF3A404A</Color>
+    <Color x:Key="TextDimColor">#FFAFB4B1</Color>
+    <Color x:Key="BorderColor">#FF454A48</Color>
 
     <SolidColorBrush x:Key="BgBrush" Color="{StaticResource BgColor}"/>
     <SolidColorBrush x:Key="BgPanelBrush" Color="{StaticResource BgPanelColor}"/>
@@ -144,6 +144,29 @@
     </Style>
 
     <!-- ======================= Sidebar navigation ======================= -->
+    <Style x:Key="NavSectionMarker" TargetType="Border">
+        <Setter Property="Width" Value="4"/>
+        <Setter Property="Height" Value="4"/>
+        <Setter Property="CornerRadius" Value="2"/>
+        <Setter Property="Background" Value="{StaticResource AccentBrush}"/>
+        <Setter Property="Margin" Value="0,0,7,0"/>
+        <Setter Property="VerticalAlignment" Value="Center"/>
+        <Setter Property="IsHitTestVisible" Value="False"/>
+    </Style>
+    <Style x:Key="NavSectionRule" TargetType="Border">
+        <Setter Property="Height" Value="1"/>
+        <Setter Property="Background" Value="{StaticResource BorderBrush}"/>
+        <Setter Property="Margin" Value="9,0,0,0"/>
+        <Setter Property="VerticalAlignment" Value="Center"/>
+        <Setter Property="IsHitTestVisible" Value="False"/>
+    </Style>
+    <Style x:Key="NavSectionLabel" TargetType="TextBlock">
+        <Setter Property="Foreground" Value="#FF8996A5"/>
+        <Setter Property="FontSize" Value="9.5"/>
+        <Setter Property="FontWeight" Value="Bold"/>
+        <Setter Property="IsHitTestVisible" Value="False"/>
+        <Setter Property="VerticalAlignment" Value="Center"/>
+    </Style>
     <Style x:Key="NavButton" TargetType="RadioButton">
         <Setter Property="Foreground" Value="{StaticResource TextDimBrush}"/>
         <Setter Property="FontSize" Value="13.5"/>
@@ -566,4 +589,37 @@
         </Setter>
     </Style>
 
+    <Style x:Key="DetailsExpander" TargetType="Expander">
+        <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Expander">
+                    <StackPanel>
+                        <ToggleButton x:Name="HeaderButton" AutomationProperties.Name="Подключения и диагностика" IsChecked="{Binding IsExpanded, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}">
+                            <ToggleButton.Template>
+                                <ControlTemplate TargetType="ToggleButton">
+                                    <Border x:Name="HeaderBorder" Background="{StaticResource BgPanelBrush}" BorderBrush="{StaticResource BorderBrush}"
+                                            BorderThickness="1" CornerRadius="12" Padding="18,14" MinHeight="52">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                            <TextBlock Text="Подключения и диагностика" Foreground="{StaticResource TextBrush}" VerticalAlignment="Center"/>
+                                            <TextBlock Grid.Column="1" Text="⌄" Foreground="{StaticResource TextBrush}" FontSize="20" Margin="16,0,0,0" VerticalAlignment="Center"/>
+                                        </Grid>
+                                    </Border>
+                                    <ControlTemplate.Triggers>
+                                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="HeaderBorder" Property="Background" Value="{StaticResource BgHoverBrush}"/></Trigger>
+                                        <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="HeaderBorder" Property="BorderBrush" Value="{StaticResource TextDimBrush}"/></Trigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </ToggleButton.Template>
+                        </ToggleButton>
+                        <ContentPresenter x:Name="DetailsContent" Content="{TemplateBinding Content}" Visibility="Collapsed"/>
+                    </StackPanel>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsExpanded" Value="True"><Setter TargetName="DetailsContent" Property="Visibility" Value="Visible"/></Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
 </ResourceDictionary>

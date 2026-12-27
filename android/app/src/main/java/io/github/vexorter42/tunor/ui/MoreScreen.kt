@@ -1,5 +1,15 @@
 package io.github.vexorter42.tunor.ui
 
+import androidx.compose.ui.semantics.Role
+
+import androidx.compose.material3.RadioButton
+
+import androidx.compose.foundation.layout.heightIn
+
+import androidx.compose.foundation.selection.selectableGroup
+
+import androidx.compose.foundation.selection.selectable
+
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.layout.Column
@@ -83,6 +93,23 @@ fun MoreScreen(vm: MainViewModel, padding: PaddingValues) {
         verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(14.dp),
     ) {
         Text("Ещё", fontSize = 26.sp, fontWeight = FontWeight.Bold)
+
+        Panel(Modifier.fillMaxWidth()) {
+            Text("Навигация", fontWeight = FontWeight.SemiBold, fontSize = 16.sp)
+            Text("Выбери, как показывать разделы в нижней панели.", color = Palette.Dim,
+                fontSize = 13.sp, modifier = Modifier.padding(top = 4.dp))
+            val mode = state.settings.navigationDisplay.takeIf { it in setOf("both", "icons", "text") } ?: "both"
+            Column(Modifier.selectableGroup()) {
+                listOf("both" to "Значки и подписи", "icons" to "Только значки", "text" to "Только подписи").forEach { (value, title) ->
+                    Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).selectable(
+                        selected = mode == value, onClick = { vm.setNavigationDisplay(value) }, role = Role.RadioButton),
+                        verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                        RadioButton(selected = mode == value, onClick = null)
+                        Text(title, modifier = Modifier.padding(start = 8.dp))
+                    }
+                }
+            }
+        }
 
         Panel(Modifier.fillMaxWidth()) {
             Text("Обновления", fontWeight = FontWeight.SemiBold, fontSize = 16.sp)

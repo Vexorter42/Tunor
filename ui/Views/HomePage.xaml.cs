@@ -99,15 +99,35 @@ public partial class HomePage : UserControl
                 "Свой VPN", MessageBoxButton.OK, MessageBoxImage.Information);
     }
 
+    private void Toggle_Click(object sender, RoutedEventArgs e)
+    {
+        if (ProcessService.IsRunning) BtnStop_Click(sender, e);
+        else BtnStartOrRestart_Click(sender, e);
+    }
+
+    private void UpdateRouteSummary()
+    {
+        try
+        {
+            var id = SettingsService.Load().Final;
+            var title = string.IsNullOrEmpty(id) || id == "direct" ? "напрямую"
+                : TunnelService.Load().FirstOrDefault(t => string.Equals(t.Id, id, StringComparison.OrdinalIgnoreCase))?.Title;
+            RouteSummary.Text = title == null ? "Маршрут по умолчанию: туннель не найден"
+                : "Без совпадения с правилами: " + title;
+        }
+        catch { RouteSummary.Text = "Маршрут по умолчанию: проверь настройки"; }
+    }
+
     private void UpdateState()
     {
         var running = ProcessService.IsRunning;
         StateDot.Fill = Ui.Solid(running ? "SuccessBrush" : "DangerBrush");
         StateText.Text = running ? "Запущен" : "Остановлен";
-        // One button: "Запустить" when stopped, "Перезапустить" when running.
-        BtnStart.Content = running ? "↻  Перезапустить" : "▶  Запустить";
+        BtnStart.Content = running ? "Остановить" : "Запустить";
         BtnStart.IsEnabled = true;
         BtnStop.IsEnabled = running;
+        BtnStop.Visibility = running ? Visibility.Visible : Visibility.Collapsed;
+        UpdateRouteSummary();
         UpdateSetupWarning();
         UpdateDpiHint();
         UpdateTutorialOffer();

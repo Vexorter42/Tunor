@@ -223,6 +223,10 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     /** Where traffic that no rule names goes: a tunnel's id, or empty for straight out. */
     fun setRest(id: String) = store.update { it.copy(settings = it.settings.copy(rest = id)) }
 
+    fun setNavigationDisplay(value: String) = store.update {
+        it.copy(settings = it.settings.copy(navigationDisplay = value.takeIf { mode -> mode in setOf("both", "icons", "text") } ?: "both"))
+    }
+
     // ------------------------------------------------------------------ the catalog's lists
 
     private val _catalog = MutableStateFlow<CatalogView?>(null)

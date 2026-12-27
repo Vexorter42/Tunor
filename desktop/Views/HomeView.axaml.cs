@@ -64,6 +64,25 @@ public partial class HomeView : UserControl
             await Install(found, UpdateBannerText, BtnUpdateNow);
     }
 
+    private void Toggle_Click(object? sender, RoutedEventArgs e)
+    {
+        if (EngineService.IsRunning) Stop_Click(sender, e);
+        else Start_Click(sender, e);
+    }
+
+    private void UpdateRouteSummary()
+    {
+        try
+        {
+            var id = SettingsService.Load().Final;
+            var title = string.IsNullOrEmpty(id) || id == "direct" ? "напрямую"
+                : TunnelService.Load().FirstOrDefault(t => string.Equals(t.Id, id, StringComparison.OrdinalIgnoreCase))?.Title;
+            RouteSummary.Text = title == null ? "Маршрут по умолчанию: туннель не найден"
+                : "Без совпадения с правилами: " + title;
+        }
+        catch { RouteSummary.Text = "Маршрут по умолчанию: проверь настройки"; }
+    }
+
     private void Refresh()
     {
         var running = EngineService.IsRunning;
@@ -80,13 +99,8 @@ public partial class HomeView : UserControl
             : EngineService.ServiceCoreStatus == "fatal"
                 ? "Остановлен — служба не смогла поднять движок, причина в «Логах»"
                 : "Остановлен";
-        BtnStart.Content = running ? "↻  Перезапустить" : "▶  Запустить";
-        BtnStart.IsEnabled = !privileged;
-        // An engine this app may not signal needs the other button, and offering the one
-        // that cannot work would just be a button that lies.
-        BtnStop.IsVisible = !privileged;
-        BtnStop.IsEnabled = running;
-        BtnStopElevated.IsVisible = privileged;
+        ApplyActionState(running, privileged);
+        UpdateRouteSummary();
         UpdateDpiHint();
         UpdateTutorialOffer();
 
@@ -113,6 +127,16 @@ public partial class HomeView : UserControl
         }
         catch { }
         return "версия не читается";
+    }
+
+    internal void ApplyActionState(bool running, bool privileged)
+    {
+        BtnStart.Content = running ? "Остановить" : "Запустить";
+        BtnStart.IsEnabled = !privileged;
+        BtnStart.IsVisible = !privileged;
+        BtnStop.IsVisible = running && !privileged;
+        BtnStop.IsEnabled = running;
+        BtnStopElevated.IsVisible = privileged;
     }
 
     private async void Start_Click(object? sender, RoutedEventArgs e)

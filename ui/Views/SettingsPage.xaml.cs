@@ -8,6 +8,8 @@ namespace Tunor.Views;
 
 public partial class SettingsPage : UserControl
 {
+    public event Action<string>? NavigationDisplayChanged;
+
     private AppSettings _settings = new();
     private bool _loading;
 
@@ -17,12 +19,22 @@ public partial class SettingsPage : UserControl
         Loaded += (_, _) => Reload();
     }
 
+    private void NavigationDisplay_Changed(object sender, SelectionChangedEventArgs e)
+    {
+        if (_loading || NavigationDisplay.SelectedItem is not ComboBoxItem { Tag: string value }) return;
+        _settings.NavigationDisplay = value;
+        SettingsService.Save(_settings);
+        NavigationDisplayChanged?.Invoke(_settings.NavigationDisplay);
+    }
+
     private void Reload()
     {
         _loading = true;
         try
         {
             _settings = SettingsService.Load();
+            foreach (var item in NavigationDisplay.Items.OfType<ComboBoxItem>())
+                if ((string?)item.Tag == _settings.NavigationDisplay) NavigationDisplay.SelectedItem = item;
             ChkTun.IsChecked = _settings.Tun;
             ChkProxy.IsChecked = _settings.Proxy;
             ChkLogging.IsChecked = _settings.Logging;

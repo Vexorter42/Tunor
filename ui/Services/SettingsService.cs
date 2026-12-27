@@ -10,6 +10,14 @@ namespace Tunor.Services;
 
 public class AppSettings : INotifyPropertyChanged
 {
+    private string _navigationDisplay = "both";
+    [JsonPropertyName("navigationDisplay")]
+    public string NavigationDisplay
+    {
+        get => _navigationDisplay;
+        set => Set(ref _navigationDisplay, value is "icons" or "text" ? value : "both");
+    }
+
     private bool _accept;
     private bool _tun = true;
     private bool _proxy = true;
