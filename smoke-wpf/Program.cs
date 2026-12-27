@@ -38,7 +38,7 @@ internal static class Program
         ((Button)home.FindName("BtnStart")).Content = "Запустить";
         ((Button)home.FindName("BtnStop")).Visibility = Visibility.Collapsed;
         ((TextBlock)home.FindName("RouteSummary")).Text = "Без совпадения с правилами: напрямую";
-        ((TextBlock)window.FindName("VersionLabel")).Text = "v2.4.5 · UI preview";
+        ((TextBlock)window.FindName("VersionLabel")).Text = "v2.5.0 · UI preview";
         var host = (ContentControl)window.FindName("PageHost"); host.Content = home;
         var items = Names.Select((name,index) => ((RadioButton)window.FindName(name), Titles[index], Icons[index])).ToArray();
         var count = 0;

@@ -71,6 +71,10 @@ flowchart LR
 
 ## Возможности
 
+Интерфейс «К» в desktop2.5.0: графитовые панели, основная кнопка запуска/остановки
+и адаптивная нижняя навигация. В настройках можно выбрать значки с подписями,
+только значки или только подписи. Подробности — [изменения2.5.0](docs/RELEASE_2.5.0.md).
+
 <table>
   <tr>
     <td width="33%" valign="top"><b>AmneziaWG 1.0 → 3.x</b><br>Движок <a href="https://github.com/Leadaxe/sing-box-lx">sing-box-lx</a>: <code>Jc</code>, <code>S1–S4</code>, <code>H1–H4</code>, <code>I1–I5</code> и всё из 3.x.</td>

@@ -54,6 +54,24 @@ jobs:
         run: dotnet run --project smoke -c Release --no-build
         timeout-minutes: 10
 
+      - name: Check K navigation and home layouts
+        shell: bash
+        run: |
+          if [ "$RUNNER_OS" = "macOS" ]; then
+            mkdir -p "$RUNNER_TEMP/k-ui-home"
+            export HOME="$RUNNER_TEMP/k-ui-home"
+            export TUNOR_UI_FIXTURE_HOME="$HOME"
+          fi
+          dotnet run --project smoke -c Release --no-build -- --k-ui "$RUNNER_TEMP/k-ui-render"
+        timeout-minutes: 5
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: K-ui-${{ matrix.name }}
+          path: ${{ runner.temp }}/k-ui-render
+          retention-days: 7
+        if: always()
+
   windows-app:
     name: Windows app builds
     runs-on: windows-latest
@@ -67,6 +85,18 @@ jobs:
 
       - name: Build the WPF app
         run: dotnet build ui -c Release --nologo
+
+      - name: Check WPF K layouts without task or network startup
+        shell: pwsh
+        run: dotnet run --project smoke-wpf -c Release -- "$env:GITHUB_WORKSPACE" "$env:RUNNER_TEMP/k-ui-wpf"
+        timeout-minutes: 5
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: K-ui-WPF
+          path: ${{ runner.temp }}/k-ui-wpf
+          retention-days: 7
+        if: always()
 
       - name: The version in the project and in the installer agree
         shell: bash

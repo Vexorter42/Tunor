@@ -91,9 +91,25 @@ jobs:
           /tmp/mkapp/bin/python make-dmg-background.py
           bash make-dmg.sh ${{ matrix.out }}/Tunor.app ${{ matrix.out }}
 
+      - name: Verify the exact update archive and disk image
+        if: github.event_name == 'workflow_dispatch'
+        working-directory: desktop
+        run: |
+          set -euo pipefail
+          check=$(mktemp -d)
+          trap 'rm -rf "$check"' EXIT
+          tar -xzf "${{ matrix.out }}/Tunor-mac-${{ matrix.arch }}.tar.gz" -C "$check"
+          codesign --verify --deep --strict --verbose=2 "$check/Tunor.app"
+          test -x "$check/Tunor.app/Contents/MacOS/TunorDesktop"
+          file "$check/Tunor.app/Contents/MacOS/TunorDesktop" | grep -q '${{ matrix.want }}'
+          version=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$check/Tunor.app/Contents/Info.plist")
+          want=$(sed -n 's:.*<Version>\(.*\)</Version>.*:\1:p' Tunor.Desktop.csproj | head -1)
+          test "$version" = "$want"
+          hdiutil verify "${{ matrix.out }}/Tunor-$want-${{ matrix.arch }}.dmg"
+
       - uses: actions/upload-artifact@v4
         with:
-          name: Tunor-mac-${{ matrix.arch }}-for-trying
+          name: Tunor-mac-${{ matrix.arch }}-verified
           path: |
             desktop/${{ matrix.out }}/Tunor-mac-${{ matrix.arch }}.tar.gz
             desktop/${{ matrix.out }}/Tunor-*.dmg

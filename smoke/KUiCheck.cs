@@ -35,9 +35,17 @@ internal static class KUiCheck
             profile = Path.Combine(config, "tunor");
             Directory.CreateDirectory(profile);
         }
+        else if (OperatingSystem.IsMacOS())
+        {
+            var home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+            if (home != Environment.GetEnvironmentVariable("TUNOR_UI_FIXTURE_HOME"))
+                throw new InvalidOperationException("Launch with a private HOME and TUNOR_UI_FIXTURE_HOME");
+            profile = Path.Combine(home, "Library", "Application Support", "Tunor");
+            Directory.CreateDirectory(profile);
+        }
         File.WriteAllText(Path.Combine(profile, "settings.json"), """
             {"accept":true,"tun":false,"proxy":false,"autoCheckUpdates":false,"autoUpdateLists":false,
-             "healthNotify":false,"tutorialPassed":2147483647,"lastSeenVersion":"2.4.5","navigationDisplay":"both"}
+             "healthNotify":false,"tutorialPassed":2147483647,"lastSeenVersion":"2.5.0","navigationDisplay":"both"}
             """);
         var count = 0;
         AppBuilder.Configure<App>().UseSkia().WithInterFont()
