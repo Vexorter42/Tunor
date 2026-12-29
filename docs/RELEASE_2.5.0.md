@@ -1,5 +1,21 @@
 # Tunor 2.5.0
 
+## Какой файл скачать
+
+| Система | Файл | Для чего |
+|---|---|---|
+| Windows 64-bit | [Tunor-Setup.exe](https://github.com/Vexorter42/Tunor/releases/download/v2.5.0/Tunor-Setup.exe) | Установщик приложения |
+| macOS, Apple Silicon (M1, M2 и новее) | [Tunor-2.5.0-arm64.dmg](https://github.com/Vexorter42/Tunor/releases/download/v2.5.0/Tunor-2.5.0-arm64.dmg) | Образ для установки |
+| macOS, Intel | [Tunor-2.5.0-x64.dmg](https://github.com/Vexorter42/Tunor/releases/download/v2.5.0/Tunor-2.5.0-x64.dmg) | Образ для установки |
+| Linux 64-bit (x86-64) | [Tunor-2.5.0-x86_64.AppImage](https://github.com/Vexorter42/Tunor/releases/download/v2.5.0/Tunor-2.5.0-x86_64.AppImage) | Запускаемый файл; перед запуском разрешите исполнение |
+| Linux 64-bit (x86-64) | [Tunor-2.5.0-linux-x64.tar.gz](https://github.com/Vexorter42/Tunor/releases/download/v2.5.0/Tunor-2.5.0-linux-x64.tar.gz) | Альтернативный архив для ручной установки |
+| Android | [Tunor 0.4.1](https://github.com/Vexorter42/Tunor/releases/tag/android-v0.4.1) | Последняя опубликованная Android-версия; новых APK в 2.5.0 нет |
+
+Архивы `Tunor-mac-arm64.tar.gz` и `Tunor-mac-x64.tar.gz` предназначены для
+обновления приложения; для обычной установки на Mac выбирайте соответствующий
+`.dmg`. `version.json` нужен автоматическому обновлению, а `SHA256SUMS.txt` —
+для проверки контрольных сумм файлов.
+
 ## Изменения
 
 - Интерфейс «К» для Windows, Linux и macOS: графитовые панели, светлая основная
